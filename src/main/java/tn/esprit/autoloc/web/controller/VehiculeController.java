@@ -44,4 +44,21 @@ public class VehiculeController {
         vehiculeService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+
+    @PutMapping("/{idVehicule}/affecter-equipement/{idEquipement}")
+    public ResponseEntity<Vehicule> affecterEquipement(
+            @PathVariable Long idVehicule,
+            @PathVariable Long idEquipement) {
+        return ResponseEntity.ok(
+                vehiculeService.affecterEquipement(idVehicule, idEquipement));
+    }
+
+    @PutMapping("/{idVehicule}/desaffecter-equipement/{idEquipement}")
+    public ResponseEntity<Vehicule> desaffecterEquipement(
+            @PathVariable Long idVehicule,
+            @PathVariable Long idEquipement) {
+        return ResponseEntity.ok(
+                vehiculeService.desaffecterEquipement(idVehicule, idEquipement));
+    }
 }

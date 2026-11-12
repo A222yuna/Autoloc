@@ -10,4 +10,7 @@ public interface IVehiculeService {
     Optional<Vehicule> findById(Long id);
     Vehicule update(Vehicule vehicule);
     void delete(Long id);
+
+    Vehicule affecterEquipement(Long idVehicule, Long idEquipement);
+    Vehicule desaffecterEquipement(Long idVehicule, Long idEquipement);
 }
