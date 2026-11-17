@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.Entity.Vehicule;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
@@ -8,6 +9,7 @@ import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.Entity.Equipement;
 
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -46,18 +48,14 @@ public class VehiculeServiceImpl implements IVehiculeService {
 
     @Override
     public Vehicule affecterEquipement(Long idVehicule, Long idEquipement) {
-        // 1. Récupérer le véhicule
         Vehicule vehicule = vehiculeRepository.findById(idVehicule)
                 .orElseThrow(() -> new RuntimeException("Véhicule non trouvé"));
 
-        // 2. Récupérer l'équipement
         Equipement equipement = equipementRepository.findById(idEquipement)
                 .orElseThrow(() -> new RuntimeException("Équipement non trouvé"));
 
-        // 3. Ajouter l'équipement à la liste du véhicule (côté PROPRIÉTAIRE)
         vehicule.getEquipements().add(equipement);
 
-        // 4. Sauvegarder → JPA insère une ligne dans vehicule_equipement
         return vehiculeRepository.save(vehicule);
     }
 
@@ -69,9 +67,28 @@ public class VehiculeServiceImpl implements IVehiculeService {
         Equipement equipement = equipementRepository.findById(idEquipement)
                 .orElseThrow(() -> new RuntimeException("Équipement non trouvé"));
 
-        // Retirer de la liste → JPA supprime la ligne dans vehicule_equipement
         vehicule.getEquipements().remove(equipement);
 
         return vehiculeRepository.save(vehicule);
     }
+
+    // Question 1
+    @Scheduled(fixedRate = 60000, initialDelay = 5000)
+    public void actualiserEtatVehicules() {
+        List<Vehicule> vehicules = vehiculeRepository.findAll();
+        System.out.println("\n=== Question1 : Actualisation des vehicules");
+        System.out.println("Nbr totale de vehicule:" + vehicules.size());
+        System.out.println("date d actualisation : " + LocalDateTime.now());
+        System.out.println("***********************************************");
+    }
+    // Question 3
+    @Scheduled(cron = "0 0 9 * * MON")
+    public void genererRapportVehicules() {
+        List<Vehicule> vehicules = vehiculeRepository.findAll();
+        System.out.println("\n=== Question3 : generer Rapport Vehicules");
+        System.out.println("Nbr totale de vehicule:" + vehicules.size());
+        System.out.println("Date et heure de génération : " + LocalDateTime.now());
+        System.out.println("***********************************************");
+    }
 }
+
