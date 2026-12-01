@@ -7,6 +7,8 @@ import tn.esprit.autoloc.Entity.Vehicule;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.Entity.Equipement;
+import tn.esprit.autoloc.Entity.StatutVehicule;
+import java.math.BigDecimal;
 
 
 import java.time.LocalDateTime;
@@ -89,6 +91,32 @@ public class VehiculeServiceImpl implements IVehiculeService {
         System.out.println("Nbr totale de vehicule:" + vehicules.size());
         System.out.println("Date et heure de génération : " + LocalDateTime.now());
         System.out.println("***********************************************");
+    }
+
+
+    @Override
+    public List<Vehicule> rechercherParMarque(String marque) {
+        return vehiculeRepository.findByMarque(marque);
+    }
+
+    @Override
+    public List<Vehicule> rechercherParMarqueContenant(String marque) {
+        return vehiculeRepository.findByMarqueContaining(marque);
+    }
+
+    @Override
+    public List<Vehicule> rechercherParTarifSuperieur(BigDecimal tarif) {
+        return vehiculeRepository.findByTarifJournalierGreaterThan(tarif);
+    }
+
+    @Override
+    public List<Vehicule> rechercherParMarqueEtStatut(String marque, StatutVehicule statut) {
+        return vehiculeRepository.findByMarqueAndStatut(marque, statut);
+    }
+
+    @Override
+    public List<Vehicule> rechercherDisponiblesParTarifCroissant() {
+        return vehiculeRepository.findByStatutOrderByTarifJournalierAsc(StatutVehicule.DISPONIBLE);
     }
 }
 

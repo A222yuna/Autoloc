@@ -7,7 +7,11 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.Entity.Vehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
 
+import tn.esprit.autoloc.Entity.StatutVehicule;
+import org.springframework.web.bind.annotation.RequestParam;
+import java.math.BigDecimal;
 import java.util.List;
+
 
 @RestController
 @RequestMapping("/api/vehicules")
@@ -61,4 +65,37 @@ public class VehiculeController {
         return ResponseEntity.ok(
                 vehiculeService.desaffecterEquipement(idVehicule, idEquipement));
     }
+
+    // SCÉNARIO 1 — marque précise
+    @GetMapping("/recherche/marque/{marque}")
+    public ResponseEntity<List<Vehicule>> parMarque(@PathVariable String marque) {
+        return ResponseEntity.ok(vehiculeService.rechercherParMarque(marque));
+    }
+
+    // SCÉNARIO 5 — marque contient une chaîne
+    @GetMapping("/recherche/marque-contient/{mot}")
+    public ResponseEntity<List<Vehicule>> parMarqueContenant(@PathVariable String mot) {
+        return ResponseEntity.ok(vehiculeService.rechercherParMarqueContenant(mot));
+    }
+
+    // SCÉNARIO 8 — tarif supérieur à une valeur
+    @GetMapping("/recherche/tarif-superieur/{tarif}")
+    public ResponseEntity<List<Vehicule>> parTarifSuperieur(@PathVariable BigDecimal tarif) {
+        return ResponseEntity.ok(vehiculeService.rechercherParTarifSuperieur(tarif));
+    }
+
+    // SCÉNARIO 11 — marque donnée ET statut
+    @GetMapping("/recherche/marque-statut")
+    public ResponseEntity<List<Vehicule>> parMarqueEtStatut(
+            @RequestParam String marque,
+            @RequestParam StatutVehicule statut) {
+        return ResponseEntity.ok(vehiculeService.rechercherParMarqueEtStatut(marque, statut));
+    }
+
+    // SCÉNARIO 17 — disponibles triés par tarif croissant
+    @GetMapping("/recherche/disponibles-tri-tarif")
+    public ResponseEntity<List<Vehicule>> disponiblesTriTarif() {
+        return ResponseEntity.ok(vehiculeService.rechercherDisponiblesParTarifCroissant());
+    }
+
 }
