@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.Entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -33,12 +34,14 @@ public class Agence {
     @Column(nullable = false, length = 20)
     private String telephone;
 
+    // DevOps : accepté en entrée (POST/PUT), jamais renvoyé en JSON → évite la boucle infinie
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @OneToMany(mappedBy = "agence", fetch = FetchType.LAZY)
     private List<Employe> employes = new ArrayList<>();
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @OneToMany(mappedBy = "agence", fetch = FetchType.LAZY)
     private List<Vehicule> vehicules = new ArrayList<>();
-
 
     public void addEmploye(Employe employe) {
         employes.add(employe);
@@ -49,7 +52,4 @@ public class Agence {
         employes.remove(employe);
         employe.setAgence(null);
     }
-
-
-
 }

@@ -98,4 +98,11 @@ public class VehiculeController {
         return ResponseEntity.ok(vehiculeService.rechercherDisponiblesParTarifCroissant());
     }
 
+
+    //JPQL
+    @GetMapping("/agence/{idAgence}")
+    public ResponseEntity<List<Vehicule>> getVehiculesByAgence(@PathVariable Long idAgence) {
+        return ResponseEntity.ok(vehiculeService.getVehiculesByAgence(idAgence));
+    }
+
 }

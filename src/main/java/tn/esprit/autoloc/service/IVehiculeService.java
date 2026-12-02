@@ -21,4 +21,7 @@ public interface IVehiculeService {
     List<Vehicule> rechercherParTarifSuperieur(BigDecimal tarif);
     List<Vehicule> rechercherParMarqueEtStatut(String marque, StatutVehicule statut);
     List<Vehicule> rechercherDisponiblesParTarifCroissant();
+
+    // JPQL
+    List<Vehicule> getVehiculesByAgence(Long idAgence);
 }
