@@ -1,0 +1,4 @@
+# On exclut TOUT du contexte de build...
+*
+# ...sauf le .jar produit par Maven : c'est le seul fichier dont le Dockerfile a besoin
+!target/*.jar

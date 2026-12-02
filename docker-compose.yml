@@ -1,0 +1,62 @@
+# Nom fixe du projet Compose : même stack (et même volume) en manuel et depuis Jenkins
+name: autoloc
+
+services:
+
+  # ---------- 1. Base de données MySQL ----------
+  db:
+    image: mysql:8.0
+    container_name: autoloc-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: autoloc_db
+    volumes:
+      - mysql-data:/var/lib/mysql          # volume persistant : les données survivent au conteneur
+    networks:
+      - autoloc-net
+    healthcheck:                           # "prête" = MySQL répond au ping
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ---------- 2. Backend Spring Boot ----------
+  backend:
+    image: yomen222/autoloc-backend:latest
+    container_name: autoloc-backend
+    depends_on:
+      db:
+        condition: service_healthy         # attend que MySQL soit PRÊT, pas seulement démarré
+    environment:
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/autoloc_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ports:
+      - "8089:8080"                        # 8089 de la VM -> 8080 du conteneur (8080 de la VM = Jenkins)
+    networks:
+      - autoloc-net
+    restart: unless-stopped
+
+  # ---------- 3. Frontend Angular (servi par Nginx) ----------
+  frontend:
+    image: yomen222/autoloc-frontend:latest
+    container_name: autoloc-frontend
+    depends_on:
+      - backend                            # démarre après le backend
+    ports:
+      - "4200:80"                          # 4200 de la VM -> 80 du conteneur (Nginx)
+    networks:
+      - autoloc-net
+    restart: unless-stopped
+
+# Réseau dédié : les services se joignent par leur nom (ex. "db")
+networks:
+  autoloc-net:
+    driver: bridge
+
+# Volume nommé géré par Docker
+volumes:
+  mysql-data:
