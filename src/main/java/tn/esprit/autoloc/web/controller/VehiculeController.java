@@ -105,4 +105,9 @@ public class VehiculeController {
         return ResponseEntity.ok(vehiculeService.getVehiculesByAgence(idAgence));
     }
 
+    @GetMapping("/stats/par-agence")
+    public ResponseEntity<List<Object[]>> countVehiculesByAgence() {
+        return ResponseEntity.ok(vehiculeService.countVehiculesByAgence());
+    }
+
 }

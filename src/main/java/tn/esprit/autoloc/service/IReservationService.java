@@ -10,4 +10,9 @@ public interface IReservationService {
     Optional<Reservation> findById(Long id);
     Reservation update(Reservation reservation);
     void delete(Long id);
+
+    List<Reservation> getReservationsByClient(Long idClient);
+    List<Object[]> countReservationsByClient();
+
+
 }

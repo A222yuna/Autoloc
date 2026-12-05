@@ -44,4 +44,14 @@ public class ReservationController {
         reservationService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/client/{idClient}")
+    public ResponseEntity<List<Reservation>> getReservationsByClient(@PathVariable Long idClient) {
+        return ResponseEntity.ok(reservationService.getReservationsByClient(idClient));
+    }
+
+    @GetMapping("/stats/par-client")
+    public ResponseEntity<List<Object[]>> countReservationsByClient() {
+        return ResponseEntity.ok(reservationService.countReservationsByClient());
+    }
 }

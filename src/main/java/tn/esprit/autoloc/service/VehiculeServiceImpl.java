@@ -125,6 +125,11 @@ public class VehiculeServiceImpl implements IVehiculeService {
         return vehiculeRepository.getVehiculesByAgence(idAgence);
     }
 
+    @Override
+    public List<Object[]> countVehiculesByAgence() {
+        return vehiculeRepository.countVehiculesByAgence();
+    }
+
 
 }
 

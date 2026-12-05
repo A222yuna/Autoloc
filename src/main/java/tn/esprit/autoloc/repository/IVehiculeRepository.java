@@ -29,6 +29,9 @@ public interface IVehiculeRepository extends JpaRepository<Vehicule, Long> {
     @Query("SELECT v FROM Vehicule v WHERE v.agence.idAgence = :idAgence")
     List<Vehicule> getVehiculesByAgence(@Param("idAgence") Long idAgence);
 
+    @Query("SELECT v.agence.nom, COUNT(v) FROM Vehicule v GROUP BY v.agence.nom")
+    List<Object[]> countVehiculesByAgence();
+
 
 
 }

@@ -24,4 +24,7 @@ public interface IVehiculeService {
 
     // JPQL
     List<Vehicule> getVehiculesByAgence(Long idAgence);
+
+    List<Object[]> countVehiculesByAgence();
+
 }
