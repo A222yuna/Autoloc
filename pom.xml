@@ -31,6 +31,8 @@
         <sonar.host.url>http://192.168.33.10:9000</sonar.host.url>
         <sonar.projectKey>autoloc</sonar.projectKey>
         <sonar.projectName>Autoloc</sonar.projectName>
+        <!-- Couverture : on exclut le code sans logique (entités = données + code Lombok, classe main) -->
+        <sonar.coverage.exclusions>**/Entity/**,**/Application.java</sonar.coverage.exclusions>
     </properties>
     <dependencies>
     <dependency>
@@ -67,6 +69,11 @@
     <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-webmvc-test</artifactId>
+        <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-test</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>

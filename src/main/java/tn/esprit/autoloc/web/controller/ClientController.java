@@ -1,11 +1,13 @@
 package tn.esprit.autoloc.web.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.Entity.Client;
 import tn.esprit.autoloc.service.IClientService;
+import tn.esprit.autoloc.web.dto.ClientRequest;
 
 import java.util.List;
 
@@ -16,9 +18,10 @@ public class ClientController {
 
     private final IClientService clientService;
 
+    // Sécurité (SonarQube java:S4684) : on reçoit un DTO, jamais l'entité JPA directement
     @PostMapping
-    public ResponseEntity<Client> create(@RequestBody Client client) {
-        return new ResponseEntity<>(clientService.create(client), HttpStatus.CREATED);
+    public ResponseEntity<Client> create(@Valid @RequestBody ClientRequest request) {
+        return new ResponseEntity<>(clientService.create(request.toEntity()), HttpStatus.CREATED);
     }
 
     @GetMapping
@@ -34,7 +37,8 @@ public class ClientController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Client> update(@PathVariable Long id, @RequestBody Client client) {
+    public ResponseEntity<Client> update(@PathVariable Long id, @Valid @RequestBody ClientRequest request) {
+        Client client = request.toEntity();
         client.setIdClient(id);
         return ResponseEntity.ok(clientService.update(client));
     }

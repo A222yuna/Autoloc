@@ -1,17 +1,17 @@
 package tn.esprit.autoloc.web.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.Entity.Vehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
-
+import tn.esprit.autoloc.web.dto.VehiculeRequest;
 import tn.esprit.autoloc.Entity.StatutVehicule;
-import org.springframework.web.bind.annotation.RequestParam;
+
 import java.math.BigDecimal;
 import java.util.List;
-
 
 @RestController
 @RequestMapping("/api/vehicules")
@@ -20,9 +20,10 @@ public class VehiculeController {
 
     private final IVehiculeService vehiculeService;
 
+    // Sécurité (SonarQube java:S4684) : on reçoit un DTO, jamais l'entité JPA directement
     @PostMapping
-    public ResponseEntity<Vehicule> create(@RequestBody Vehicule vehicule) {
-        return new ResponseEntity<>(vehiculeService.create(vehicule), HttpStatus.CREATED);
+    public ResponseEntity<Vehicule> create(@Valid @RequestBody VehiculeRequest request) {
+        return new ResponseEntity<>(vehiculeService.create(request.toEntity()), HttpStatus.CREATED);
     }
 
     @GetMapping
@@ -38,7 +39,8 @@ public class VehiculeController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Vehicule> update(@PathVariable Long id, @RequestBody Vehicule vehicule) {
+    public ResponseEntity<Vehicule> update(@PathVariable Long id, @Valid @RequestBody VehiculeRequest request) {
+        Vehicule vehicule = request.toEntity();
         vehicule.setIdVehicule(id);
         return ResponseEntity.ok(vehiculeService.update(vehicule));
     }
@@ -49,21 +51,18 @@ public class VehiculeController {
         return ResponseEntity.noContent().build();
     }
 
-
     @PutMapping("/{idVehicule}/affecter-equipement/{idEquipement}")
     public ResponseEntity<Vehicule> affecterEquipement(
             @PathVariable Long idVehicule,
             @PathVariable Long idEquipement) {
-        return ResponseEntity.ok(
-                vehiculeService.affecterEquipement(idVehicule, idEquipement));
+        return ResponseEntity.ok(vehiculeService.affecterEquipement(idVehicule, idEquipement));
     }
 
     @PutMapping("/{idVehicule}/desaffecter-equipement/{idEquipement}")
     public ResponseEntity<Vehicule> desaffecterEquipement(
             @PathVariable Long idVehicule,
             @PathVariable Long idEquipement) {
-        return ResponseEntity.ok(
-                vehiculeService.desaffecterEquipement(idVehicule, idEquipement));
+        return ResponseEntity.ok(vehiculeService.desaffecterEquipement(idVehicule, idEquipement));
     }
 
     // SCÉNARIO 1 — marque précise
@@ -98,8 +97,7 @@ public class VehiculeController {
         return ResponseEntity.ok(vehiculeService.rechercherDisponiblesParTarifCroissant());
     }
 
-
-    //JPQL
+    // JPQL
     @GetMapping("/agence/{idAgence}")
     public ResponseEntity<List<Vehicule>> getVehiculesByAgence(@PathVariable Long idAgence) {
         return ResponseEntity.ok(vehiculeService.getVehiculesByAgence(idAgence));
@@ -109,5 +107,4 @@ public class VehiculeController {
     public ResponseEntity<List<Object[]>> countVehiculesByAgence() {
         return ResponseEntity.ok(vehiculeService.countVehiculesByAgence());
     }
-
 }
