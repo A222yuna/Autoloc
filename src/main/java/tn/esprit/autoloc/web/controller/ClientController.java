@@ -6,6 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.Entity.Client;
+import tn.esprit.autoloc.dto.ClientRequestDto;
+import tn.esprit.autoloc.dto.ClientResponseDto;
 import tn.esprit.autoloc.service.IClientService;
 import tn.esprit.autoloc.web.dto.ClientRequest;
 
@@ -18,22 +20,21 @@ public class ClientController {
 
     private final IClientService clientService;
 
-    // Sécurité (SonarQube java:S4684) : on reçoit un DTO, jamais l'entité JPA directement
+    // POST /api/clients -> création via DTO (activité DTO, scénario 1)
     @PostMapping
-    public ResponseEntity<Client> create(@Valid @RequestBody ClientRequest request) {
-        return new ResponseEntity<>(clientService.create(request.toEntity()), HttpStatus.CREATED);
+    public ResponseEntity<ClientResponseDto> ajouter(@Valid @RequestBody ClientRequestDto dto) {
+        return new ResponseEntity<>(clientService.ajouterClient(dto), HttpStatus.CREATED);
+    }
+
+    // GET /api/clients/{id} -> consultation via DTO (activité DTO, scénario 1)
+    @GetMapping("/{id}")
+    public ResponseEntity<ClientResponseDto> consulter(@PathVariable Long id) {
+        return ResponseEntity.ok(clientService.consulterClient(id));
     }
 
     @GetMapping
     public ResponseEntity<List<Client>> findAll() {
         return ResponseEntity.ok(clientService.findAll());
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<Client> findById(@PathVariable Long id) {
-        return clientService.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
     }
 
     @PutMapping("/{id}")
