@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Tests unitaires de CorsConfig : seul le frontend Angular est autorisé sur /api/**. */
+/** Tests unitaires de CorsConfig : seules les origines configurées sont autorisées sur /api/**. */
 class CorsConfigTest {
 
     /** Sous-classe de test pour lire la configuration enregistrée (méthode protected). */
@@ -22,17 +22,22 @@ class CorsConfigTest {
     }
 
     @Test
-    void addCorsMappingsAutoriseUniquementLeFrontendAngular() {
+    void addCorsMappingsAutoriseUniquementLesOriginesConfigurees() {
+        // GIVEN : les origines viennent de la configuration (application.properties)
+        String[] origines = {"http://frontend.test:4200", "http://localhost:4200"};
         CorsRegistryDeTest registry = new CorsRegistryDeTest();
 
-        new CorsConfig().addCorsMappings(registry);
+        // WHEN
+        new CorsConfig(origines).addCorsMappings(registry);
 
+        // THEN
         CorsConfiguration configuration = registry.configurations().get("/api/**");
         assertNotNull(configuration);
-        List<String> origines = configuration.getAllowedOrigins();
-        assertNotNull(origines);
-        assertEquals(2, origines.size());
-        assertTrue(origines.contains("http://192.168.33.10:4200"));
+        List<String> autorisees = configuration.getAllowedOrigins();
+        assertNotNull(autorisees);
+        assertEquals(2, autorisees.size());
+        assertTrue(autorisees.contains("http://frontend.test:4200"));
+        assertTrue(autorisees.contains("http://localhost:4200"));
         List<String> methodes = configuration.getAllowedMethods();
         assertNotNull(methodes);
         assertTrue(methodes.contains("DELETE"));
