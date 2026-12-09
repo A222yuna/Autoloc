@@ -7,6 +7,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import tn.esprit.autoloc.Entity.Client;
+import tn.esprit.autoloc.dto.ClientRequestDto;
+import tn.esprit.autoloc.dto.ClientResponseDto;
+import tn.esprit.autoloc.mapper.ClientMapper;
 import tn.esprit.autoloc.repository.IClientRepository;
 
 import java.util.List;
@@ -14,8 +17,10 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -27,6 +32,10 @@ class ClientServiceImplTest {
 
     @Mock
     private IClientRepository clientRepository;
+
+    // Mapper MapStruct (cours SI) : remplacé par un mock lui aussi
+    @Mock
+    private ClientMapper clientMapper;
 
     @InjectMocks
     private ClientServiceImpl clientService;
@@ -93,5 +102,46 @@ class ClientServiceImplTest {
         clientService.delete(1L);
 
         verify(clientRepository).deleteById(1L);
+    }
+
+    // ---------- Méthodes DTO (cours SI : MapStruct) ----------
+
+    @Test
+    void ajouterClientConvertitLeDtoSauvegardeEtRetourneLeDtoDeReponse() {
+        ClientRequestDto dto = new ClientRequestDto();
+        dto.setNom("Ben Ali");
+        dto.setPrenom("Sami");
+        ClientResponseDto reponse = new ClientResponseDto();
+        reponse.setIdClient(1L);
+        when(clientMapper.toEntity(dto)).thenReturn(client);
+        when(clientRepository.save(client)).thenReturn(client);
+        when(clientMapper.toResponseDto(client)).thenReturn(reponse);
+
+        ClientResponseDto resultat = clientService.ajouterClient(dto);
+
+        assertSame(reponse, resultat);
+        verify(clientRepository).save(client);
+    }
+
+    @Test
+    void consulterClientRetourneLeDtoQuandLeClientExiste() {
+        ClientResponseDto reponse = new ClientResponseDto();
+        when(clientRepository.findById(1L)).thenReturn(Optional.of(client));
+        when(clientMapper.toResponseDto(client)).thenReturn(reponse);
+
+        ClientResponseDto resultat = clientService.consulterClient(1L);
+
+        assertSame(reponse, resultat);
+    }
+
+    @Test
+    void consulterClientLeveUneExceptionSiClientIntrouvable() {
+        when(clientRepository.findById(99L)).thenReturn(Optional.empty());
+
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                () -> clientService.consulterClient(99L));
+
+        assertEquals("Client non trouvé", exception.getMessage());
+        verifyNoInteractions(clientMapper);
     }
 }
